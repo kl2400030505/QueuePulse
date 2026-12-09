@@ -405,6 +405,137 @@ a {
   line-height: 1.7;
 }
 
+.feedback-panel {
+  min-height: 120px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #ffffff;
+  border: 1px solid #e6ebe5;
+  border-radius: 16px;
+  color: #66796d;
+  text-align: left;
+}
+
+.feedback-panel h3 {
+  margin-bottom: 6px;
+  color: #234533;
+  font-family: Manrope, sans-serif;
+  font-size: 16px;
+}
+
+.feedback-panel p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.feedback-error {
+  justify-content: space-between;
+  border-color: #e8c7c3;
+  background: #fffaf9;
+}
+
+.feedback-error h3,
+.report-error {
+  color: #913f37;
+}
+
+.empty-state {
+  background: #f2f6f1;
+  border-style: dashed;
+}
+
+.empty-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  background: #e2ece2;
+  color: #397451;
+  font-size: 22px;
+}
+
+.loading-spinner {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  border: 3px solid #dce8dd;
+  border-top-color: #1c5b43;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.loading-spinner.small {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.retry-button,
+.inline-retry {
+  border: 0;
+  border-radius: 8px;
+  background: #1c5b43;
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.retry-button {
+  padding: 11px 16px;
+  flex: 0 0 auto;
+  font-size: 12px;
+}
+
+.retry-button:hover,
+.inline-retry:hover {
+  background: #124530;
+}
+
+.report-feedback {
+  min-height: 44px;
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #718078;
+  font-size: 12px;
+}
+
+.report-error {
+  flex-wrap: wrap;
+  color: #913f37;
+}
+
+.inline-retry {
+  padding: 7px 10px;
+  font-size: 11px;
+}
+
+.no-reports-state {
+  margin-top: 15px;
+  padding-top: 14px;
+  border-top: 1px solid #edf0eb;
+}
+
+.no-reports-state p {
+  margin-top: 9px;
+  color: #849087;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
 /* REPORT FORM */
 
 .report-section {
@@ -450,7 +581,7 @@ a {
   box-shadow: 0 0 0 3px #5b936e18;
 }
 
-.report-form button {
+.report-form button[type="submit"] {
   padding: 15px;
   margin-top: 12px;
   background: #1c5b43;
@@ -463,14 +594,44 @@ a {
   transition: 0.2s;
 }
 
-.report-form button:hover {
+.report-form button[type="submit"]:hover:not(:disabled) {
   background: #124530;
 }
 
 .message {
-  color: #327146;
+  padding: 12px 14px;
+  border-radius: 9px;
   font-size: 13px;
-  margin-top: 10px;
+  line-height: 1.6;
+}
+
+.message-success {
+  background: #eaf4eb;
+  color: #327146;
+}
+
+.message-error {
+  background: #fff0ee;
+  color: #963f37;
+}
+
+.form-hint {
+  color: #718078;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.report-form select:disabled,
+.report-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.retry-button:focus-visible,
+.inline-retry:focus-visible,
+.report-form button:focus-visible {
+  outline: 3px solid #86ad8e;
+  outline-offset: 3px;
 }
 
 /* FOOTER */
@@ -548,6 +709,15 @@ a {
   .report-section {
     padding: 25px;
   }
+
+  .feedback-panel {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .feedback-error {
+    justify-content: flex-start;
+  }
 }
 
 @media (max-width: 420px) {
@@ -565,5 +735,15 @@ a {
 
   .stats {
     gap: 20px;
+  }
+
+  .feedback-panel {
+    padding: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner {
+    animation-duration: 1.8s;
   }
 }

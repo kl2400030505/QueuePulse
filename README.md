@@ -185,3 +185,25 @@ These are not currently implemented:
 - Automatic refresh or real-time queue updates.
 - Deployment configuration and production hosting.
 - A database seed utility and fuller setup documentation.
+
+## AI Development Experience – Code0
+
+Code0 was used as an AI development assistant during the development of QueuePulse.
+
+### Tasks completed using Code0
+
+1. **Project analysis:** Analyzed the existing MERN architecture, backend APIs, database models, and frontend structure.
+2. **Loading indicators:** Added loading states while fetching location information.
+3. **Error handling:** Implemented error messages and retry functionality when the backend is unavailable.
+4. **Report feedback:** Added loading, success, and error feedback during queue report submission.
+5. **Documentation:** Created this README with project architecture, API details, setup instructions, and future enhancements.
+
+### Development approach
+
+Code0 helped inspect the codebase, propose implementation plans, and make targeted changes. Plans were reviewed before execution. Frontend ESLint and production build checks passed after the frontend improvements.
+
+The application was also manually checked locally for location loading, report submission, data persistence, and backend recovery.
+
+## Application Screenshots
+
+![QueuePulse Dashboard](./queueplus.png)git status

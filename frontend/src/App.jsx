@@ -2,25 +2,43 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 
+const requestLocations = async () => {
+  const response = await fetch("http://localhost:5000/api/locations");
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "Unable to load locations.");
+  }
+
+  return result.data || [];
+};
+
 function App() {
   const [locations, setLocations] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [locationsError, setLocationsError] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("");
   const [peopleWaiting, setPeopleWaiting] = useState("");
   const [waitMinutes, setWaitMinutes] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
   const [reports, setReports] = useState({});
 
-  const fetchLocations = async () => {
-    try {
-      const response = await fetch("http://localhost:5000/api/locations");
-      const result = await response.json();
-      setLocations(result.data || []);
-    } catch (error) {
-      console.error("Error fetching locations:", error);
-    } finally {
-      setLoading(false);
-    }
+  const showLocationsError = (error) => {
+    console.error("Error fetching locations:", error);
+    setLocationsError(
+      "We couldn't load locations from the backend. Check that the backend is running, then try again."
+    );
+  };
+
+  const fetchLocations = () => {
+    setLoading(true);
+    setLocationsError("");
+
+    requestLocations()
+      .then(setLocations)
+      .catch(showLocationsError)
+      .finally(() => setLoading(false));
   };
 
   const fetchReports = async (locationId) => {
@@ -30,37 +48,74 @@ function App() {
       );
       const result = await response.json();
 
-      if (response.ok) {
-        setReports((previous) => ({
-          ...previous,
-          [locationId]: result,
-        }));
+      if (!response.ok) {
+        throw new Error(result.message || "Unable to load queue reports.");
       }
+
+      setReports((previous) => ({
+        ...previous,
+        [locationId]: { status: "success", data: result },
+      }));
     } catch (error) {
       console.error("Error fetching reports:", error);
+      setReports((previous) => ({
+        ...previous,
+        [locationId]: {
+          status: "error",
+          message: "Queue updates couldn't be loaded.",
+        },
+      }));
     }
   };
 
+  const retryReports = (locationId) => {
+    setReports((previous) => ({
+      ...previous,
+      [locationId]: { status: "loading" },
+    }));
+    fetchReports(locationId);
+  };
+
   useEffect(() => {
-    fetchLocations();
+    let active = true;
+
+    requestLocations()
+      .then((data) => {
+        if (active) setLocations(data);
+      })
+      .catch((error) => {
+        if (active) showLocationsError(error);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
     locations.forEach((location) => fetchReports(location._id));
   }, [locations]);
 
-  const totalReports = Object.values(reports).reduce(
+  const loadedReports = Object.values(reports)
+    .filter((report) => report.status === "success")
+    .map((report) => report.data);
+
+  const totalReports = loadedReports.reduce(
     (total, report) => total + (report.reportCount || 0),
     0
   );
 
-  const highCrowdLocations = Object.values(reports).filter(
+  const highCrowdLocations = loadedReports.filter(
     (report) => report.reportCount > 0 && report.crowdLevel === "High"
   ).length;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setMessage("");
+    setMessage(null);
+    setSubmitting(true);
 
     try {
       const response = await fetch("http://localhost:5000/api/reports", {
@@ -76,16 +131,29 @@ function App() {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.message || "Unable to submit report");
+        throw new Error(
+          result.message || "We couldn't submit your report. Please try again."
+        );
       }
 
-      setMessage("Your report has been submitted successfully!");
+      setMessage({
+        type: "success",
+        text: "Thanks! Your queue update has been submitted.",
+      });
       setPeopleWaiting("");
       setWaitMinutes("");
 
       await fetchReports(selectedLocation);
     } catch (error) {
-      setMessage(error.message);
+      setMessage({
+        type: "error",
+        text:
+          error.message === "Failed to fetch"
+            ? "We couldn't reach the backend. Check your connection and try again."
+            : error.message,
+      });
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -179,13 +247,40 @@ function App() {
           </div>
 
           {loading ? (
-            <p>Loading locations...</p>
+            <div className="feedback-panel" role="status" aria-live="polite">
+              <span className="loading-spinner" aria-hidden="true" />
+              <div>
+                <h3>Finding locations</h3>
+                <p>Loading places and their latest queue updates...</p>
+              </div>
+            </div>
+          ) : locationsError ? (
+            <div className="feedback-panel feedback-error" role="alert">
+              <div>
+                <h3>Locations are temporarily unavailable</h3>
+                <p>{locationsError}</p>
+              </div>
+              <button
+                type="button"
+                className="retry-button"
+                onClick={fetchLocations}
+              >
+                Try again
+              </button>
+            </div>
           ) : locations.length === 0 ? (
-            <p>No locations available yet.</p>
+            <div className="feedback-panel empty-state">
+              <span className="empty-icon" aria-hidden="true">⌖</span>
+              <div>
+                <h3>No locations to explore yet</h3>
+                <p>There aren't any active locations available right now. Please check back soon.</p>
+              </div>
+            </div>
           ) : (
             <div className="location-grid">
               {locations.map((location) => {
-                const report = reports[location._id];
+                const reportState = reports[location._id];
+                const report = reportState?.data;
 
                 return (
                   <div className="location-card" key={location._id}>
@@ -196,7 +291,23 @@ function App() {
                     <h3>{location.name}</h3>
                     <p>{location.address}</p>
 
-                    {report ? (
+                    {reportState?.status === "loading" || !reportState ? (
+                      <div className="report-feedback" role="status">
+                        <span className="loading-spinner small" aria-hidden="true" />
+                        <span>Loading recent queue updates...</span>
+                      </div>
+                    ) : reportState.status === "error" ? (
+                      <div className="report-feedback report-error" role="alert">
+                        <span>{reportState.message}</span>
+                        <button
+                          type="button"
+                          className="inline-retry"
+                          onClick={() => retryReports(location._id)}
+                        >
+                          Retry
+                        </button>
+                      </div>
+                    ) : report.reportCount > 0 ? (
                       <>
                         <div className="stats">
                           <p>
@@ -226,7 +337,10 @@ function App() {
                         </p>
                       </>
                     ) : (
-                      <span className="status">Checking reports...</span>
+                      <div className="no-reports-state">
+                        <span className="crowd-status no">No recent reports</span>
+                        <p>Be the first to share a queue update for this location.</p>
+                      </div>
                     )}
                   </div>
                 );
@@ -253,6 +367,7 @@ function App() {
               value={selectedLocation}
               onChange={(e) => setSelectedLocation(e.target.value)}
               required
+              disabled={loading || locations.length === 0 || Boolean(locationsError)}
             >
               <option value="">Choose a location</option>
               {locations.map((location) => (
@@ -282,9 +397,23 @@ function App() {
               required
             />
 
-            <button type="submit">Submit community report →</button>
+            {locations.length === 0 && !loading && !locationsError && (
+              <p className="form-hint">You can submit a report once a location is available.</p>
+            )}
 
-            {message && <p className="message">{message}</p>}
+            <button type="submit" disabled={submitting || loading || locations.length === 0 || Boolean(locationsError)}>
+              {submitting ? "Submitting your update..." : "Submit community report →"}
+            </button>
+
+            {message && (
+              <p
+                className={`message message-${message.type}`}
+                role={message.type === "error" ? "alert" : "status"}
+                aria-live="polite"
+              >
+                {message.text}
+              </p>
+            )}
           </form>
         </section>
       </main>

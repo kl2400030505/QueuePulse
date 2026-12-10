@@ -32,11 +32,11 @@ The React single-page application requests location and queue-report data from t
 
 ```text
 Browser
-  └── React + Vite frontend
-        └── HTTP requests to Express API (default: http://localhost:5000)
-              ├── Location routes and controller ──┐
-              └── Queue report routes and controller
-                                                   └── Mongoose ── MongoDB
+ └── React + Vite frontend
+       └── HTTP requests to Express API (default: http://localhost:5000)
+             ├── Location routes and controller ──┐
+             └── Queue report routes and controller
+                                                  └── Mongoose ── MongoDB
 ```
 
 ## Project structure
@@ -206,4 +206,4 @@ The application was also manually checked locally for location loading, report s
 
 ## Application Screenshots
 
-![QueuePulse Dashboard](./queueplus.png)git status
+![QueuePulse Dashboard](./queueplus.png)

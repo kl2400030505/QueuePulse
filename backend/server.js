@@ -12,7 +12,14 @@ const queueReportRoutes = require("./routes/queueReportRoutes");
 const app = express();
 
 // Middleware
-app.use(cors());
+app.use(
+    cors({
+        origin: "http://localhost:5173",
+        methods: ["GET", "POST"],
+        allowedHeaders: ["Content-Type"],
+    })
+);
+
 app.use(express.json());
 
 // API Routes
@@ -36,4 +43,7 @@ const startServer = async () => {
     });
 };
 
-startServer();
+startServer().catch((error) => {
+    console.error("Failed to start server:", error);
+    process.exit(1);
+});

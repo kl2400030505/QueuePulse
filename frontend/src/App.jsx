@@ -73,7 +73,8 @@ function App() {
       ...previous,
       [locationId]: { status: "loading" },
     }));
-    fetchReports(locationId);
+
+    void fetchReports(locationId);
   };
 
   useEffect(() => {
@@ -96,7 +97,9 @@ function App() {
   }, []);
 
   useEffect(() => {
-    locations.forEach((location) => fetchReports(location._id));
+    locations.forEach((location) => {
+      void fetchReports(location._id);
+    });
   }, [locations]);
 
   const loadedReports = Object.values(reports)
@@ -140,6 +143,7 @@ function App() {
         type: "success",
         text: "Thanks! Your queue update has been submitted.",
       });
+
       setPeopleWaiting("");
       setWaitMinutes("");
 
@@ -273,7 +277,10 @@ function App() {
               <span className="empty-icon" aria-hidden="true">⌖</span>
               <div>
                 <h3>No locations to explore yet</h3>
-                <p>There aren't any active locations available right now. Please check back soon.</p>
+                <p>
+                  There aren't any active locations available right now.
+                  Please check back soon.
+                </p>
               </div>
             </div>
           ) : (
@@ -293,7 +300,10 @@ function App() {
 
                     {reportState?.status === "loading" || !reportState ? (
                       <div className="report-feedback" role="status">
-                        <span className="loading-spinner small" aria-hidden="true" />
+                        <span
+                          className="loading-spinner small"
+                          aria-hidden="true"
+                        />
                         <span>Loading recent queue updates...</span>
                       </div>
                     ) : reportState.status === "error" ? (
@@ -338,8 +348,12 @@ function App() {
                       </>
                     ) : (
                       <div className="no-reports-state">
-                        <span className="crowd-status no">No recent reports</span>
-                        <p>Be the first to share a queue update for this location.</p>
+                        <span className="crowd-status no">
+                          No recent reports
+                        </span>
+                        <p>
+                          Be the first to share a queue update for this location.
+                        </p>
                       </div>
                     )}
                   </div>
@@ -347,6 +361,7 @@ function App() {
               })}
             </div>
           )}
+
           <p className="disclaimer">
             Crowd levels are estimates based on community-submitted reports
             from the last 30 minutes. They are not guaranteed live measurements.
@@ -362,12 +377,15 @@ function App() {
           </p>
 
           <form className="report-form" onSubmit={handleSubmit}>
-            <label>Select location</label>
+            <label htmlFor="selectedLocation">Select location</label>
             <select
+              id="selectedLocation"
               value={selectedLocation}
               onChange={(e) => setSelectedLocation(e.target.value)}
               required
-              disabled={loading || locations.length === 0 || Boolean(locationsError)}
+              disabled={
+                loading || locations.length === 0 || Boolean(locationsError)
+              }
             >
               <option value="">Choose a location</option>
               {locations.map((location) => (
@@ -377,8 +395,9 @@ function App() {
               ))}
             </select>
 
-            <label>People waiting</label>
+            <label htmlFor="peopleWaiting">People waiting</label>
             <input
+              id="peopleWaiting"
               type="number"
               min="0"
               value={peopleWaiting}
@@ -387,8 +406,11 @@ function App() {
               required
             />
 
-            <label>Estimated waiting time (minutes)</label>
+            <label htmlFor="waitMinutes">
+              Estimated waiting time (minutes)
+            </label>
             <input
+              id="waitMinutes"
               type="number"
               min="0"
               value={waitMinutes}
@@ -398,11 +420,23 @@ function App() {
             />
 
             {locations.length === 0 && !loading && !locationsError && (
-              <p className="form-hint">You can submit a report once a location is available.</p>
+              <p className="form-hint">
+                You can submit a report once a location is available.
+              </p>
             )}
 
-            <button type="submit" disabled={submitting || loading || locations.length === 0 || Boolean(locationsError)}>
-              {submitting ? "Submitting your update..." : "Submit community report →"}
+            <button
+              type="submit"
+              disabled={
+                submitting ||
+                loading ||
+                locations.length === 0 ||
+                Boolean(locationsError)
+              }
+            >
+              {submitting
+                ? "Submitting your update..."
+                : "Submit community report →"}
             </button>
 
             {message && (
